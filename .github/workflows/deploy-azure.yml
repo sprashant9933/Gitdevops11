@@ -1,0 +1,77 @@
+
+name: Terraform Azure Deployment
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  terraform:
+    name: Deploy Azure Resources
+    runs-on: ubuntu-latest
+
+    env:
+      ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+      ARM_USE_OIDC: true
+
+    steps:
+      # Step 1: Checkout GitHub repository
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # Step 2: Setup Terraform
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      # Step 3: Login to Azure using OIDC
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.ARM_CLIENT_ID }}
+          tenant-id: ${{ secrets.ARM_TENANT_ID }}
+          subscription-id: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+
+      # Step 4: Terraform Initialize
+      - name: Terraform Init
+        run: |
+          echo "Starting Terraform Initialization..."
+          terraform init -input=false
+
+      # Step 5: Terraform Format Check
+      - name: Terraform Format
+        run: |
+          echo "Checking Terraform Formatting..."
+          terraform fmt -check -recursive
+
+      # Step 6: Terraform Validate
+      - name: Terraform Validate
+        run: |
+          echo "Validating Terraform Configuration..."
+          terraform validate
+
+      # Step 7: Terraform Plan
+      - name: Terraform Plan
+        run: |
+          echo "Creating Terraform Execution Plan..."
+          terraform plan -input=false -out=tfplan
+
+      # Step 8: Terraform Apply
+      - name: Terraform Apply
+        run: |
+          echo "Creating Azure Resources..."
+          terraform apply -input=false -auto-approve tfplan
+
+      # Step 9: Terraform Output
+      - name: Terraform Output
+        run: |
+          echo "Displaying Terraform Outputs..."
+          terraform output
