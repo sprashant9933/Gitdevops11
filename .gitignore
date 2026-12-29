@@ -1,0 +1,35 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+*.backup
+terraform.tfvars
+
+
+
+# Terraform directories
+.terraform/
+
+# Terraform state files
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+
+# Terraform crash logs
+crash.log
+crash.*.log
+
+# Variable files containing sensitive values
+*.tfvars
+*.tfvars.json
+
+# Environment files
+.env
+
+# VS Code settings (optional)
+.vscode/
+
+# Windows temporary files
+Thumbs.db
+Desktop.ini
